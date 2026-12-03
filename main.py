@@ -6,11 +6,16 @@ data_mahasiswa = []
 def tambah_mahasiswa():
     print("\n=== INPUT DATA MAHASISWA ===")
 
-    nim = input("Masukkan NIM mahasiswa: ").strip()
+    while True:
+        nim = input("Masukkan NIM mahasiswa: ").strip()
+        if nim and all("0" <= digit <= "9" for digit in nim):
+            break
+        print("NIM hanya boleh berisi angka")
+
     nama = input("Masukkan nama mahasiswa: ").strip()
 
     if nim == "" or nama == "":
-        print("NIM dan nama tidak boleh kosong!")
+        print("NIM dan nama tidak boleh kosong")
         return
 
     while True:
@@ -18,22 +23,22 @@ def tambah_mahasiswa():
             jumlah_tugas = int(input("Masukkan jumlah tugas (1-10): "))
             if 1 <= jumlah_tugas <= 10:
                 break
-            print("Jumlah tugas harus berada di antara 1-10!")
+            print("Jumlah tugas harus berada di antara 1-10")
         except ValueError:
-            print("Jumlah tugas harus berupa bilangan bulat!")
+            print("Jumlah tugas harus berupa bilangan bulat")
 
     nilai_tugas = []
     for nomor in range(1, jumlah_tugas + 1):
         while True:
             try:
                 angka = float(input(f"Masukkan nilai tugas {nomor}: "))
-                if angka < 0 or angka > 100:
-                    print("Nilai harus berada di antara 0-100!")
+                if not 0 <= angka <= 100:
+                    print("Nilai harus berada di antara 0-100")
                     continue
                 nilai_tugas.append(angka)
                 break
             except ValueError:
-                print("Input harus berupa angka!")
+                print("Input harus berupa angka")
                 continue
 
     rata_rata_tugas = round(sum(nilai_tugas) / jumlah_tugas, 2)
@@ -44,13 +49,13 @@ def tambah_mahasiswa():
         while True:
             try:
                 angka = float(input(f"Masukkan nilai {jenis}: "))
-                if angka < 0 or angka > 100:
-                    print("Nilai harus berada di antara 0-100!")
+                if not 0 <= angka <= 100:
+                    print("Nilai harus berada di antara 0-100")
                     continue
                 nilai.append(angka)
                 break
             except ValueError:
-                print("Input harus berupa angka!")
+                print("Input harus berupa angka")
                 continue
 
     nilai_akhir, grade, status = hitung_nilai(
@@ -70,7 +75,7 @@ def tambah_mahasiswa():
 
     data_mahasiswa.append(mahasiswa)
 
-    print("\nData Mahasiswa berhasil ditambahkan!")
+    print("\nData Mahasiswa berhasil ditambahkan")
 
 
 #Menghitung nilai akhir, grade, dan status kelulusan
