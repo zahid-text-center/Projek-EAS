@@ -167,25 +167,56 @@ def tampilkan_data_mahasiswa():
     print(f"Jumlah mahasiswa terdaftar: {len(data_mahasiswa)}")
 
 
-def rekap_nilai_berdasarkan_nim():
-    """Mencari dan menampilkan rekap nilai berdasarkan NIM/NPM."""
+
+def rekap_nilai_mahasiswa():
     if not data_mahasiswa:
-        print("\nBelum ada mahasiswa yang terdaftar.")
+        print("\nBelum ada mahasiswa terdaftar.")
         return
 
-    print("\n=== REKAPITULASI NILAI MAHASISWA ===")
-    nim = input("Masukkan NIM/NPM mahasiswa: ").strip()
+    print("\n========== REKAPITULASI NILAI MAHASISWA ==========")
+    print("-" * 105)
 
-    mahasiswa = next(
-        (item for item in data_mahasiswa if item["nim"] == nim),
-        None
+    print(
+        f"{'No':<4}"
+        f"{'NPM':<15}"
+        f"{'Nama':<22}"
+        f"{'Tugas':<10}"
+        f"{'UTS':<8}"
+        f"{'UAS':<8}"
+        f"{'Nilai Akhir':<14}"
+        f"{'Grade':<8}"
+        f"{'Status'}"
     )
 
-    if mahasiswa is None:
-        print("NIM/NPM tidak ditemukan. Pastikan nomor yang dimasukkan benar.")
-        return
+    print("-" * 105)
 
-    tampilkan_rekap_mahasiswa(mahasiswa)
+    for nomor, mahasiswa in enumerate(data_mahasiswa, start=1):
+
+        if "nilai_akhir" in mahasiswa:
+            tugas = f"{mahasiswa['nilai_tugas']:.2f}"
+            uts = f"{mahasiswa['nilai_uts']:.2f}"
+            uas = f"{mahasiswa['nilai_uas']:.2f}"
+            akhir = f"{mahasiswa['nilai_akhir']:.2f}"
+            grade = mahasiswa["grade"]
+            status = mahasiswa["status"]
+        else:
+            tugas = uts = uas = akhir = grade = status = "-"
+
+        print(
+            f"{nomor:<4}"
+            f"{mahasiswa['nim']:<15}"
+            f"{mahasiswa['nama']:<22}"
+            f"{tugas:<10}"
+            f"{uts:<8}"
+            f"{uas:<8}"
+            f"{akhir:<14}"
+            f"{grade:<8}"
+            f"{status}"
+        )
+
+    print("-" * 105)
+    print(f"Jumlah mahasiswa: {len(data_mahasiswa)}")
+
 
 
 def tampilkan_rekap_mahasiswa(mahasiswa):
@@ -401,7 +432,7 @@ if __name__ == "__main__":
         elif pilihan == "4":
             edit_data_mahasiswa()
         elif pilihan == "5":
-            rekap_nilai_berdasarkan_nim()
+            rekap_nilai_mahasiswa()
         elif pilihan == "6":
             print("Program selesai.")
             break
