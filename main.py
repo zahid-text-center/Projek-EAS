@@ -9,8 +9,12 @@ def tambah_mahasiswa():
     while True:
         while True:
             nim = input("Masukkan NIM mahasiswa: ").strip()
-            if not nim or not all("0" <= digit <= "9" for digit in nim):
-                print("NIM hanya boleh berisi angka")
+            if (
+                not nim
+                or not all("0" <= digit <= "9" for digit in nim)
+                or len(nim) > 11
+            ):
+                print("NIM hanya boleh berisi angka, maksimal 11 digit.")
             elif any(mahasiswa["nim"] == nim for mahasiswa in data_mahasiswa):
                 print("Mahasiswa dengan NIM tersebut sudah terdaftar")
             else:
@@ -145,25 +149,60 @@ def hitung_nilai(nilai_tugas, nilai_uts, nilai_uas):
     return nilai_akhir, grade, status
 
 
+data_mahasiswa.extend([
+    {
+        "nim": "26083010011",
+        "nama": "Ahmad Zahid Al Abror",
+        "nilai_tugas": 91.0,
+        "daftar_nilai_tugas": [90.0, 92.0],
+        "nilai_uts": 92.0,
+        "nilai_uas": 94.0,
+        "nilai_akhir": 92.4,
+        "grade": "A",
+        "status": "Lulus"
+    },
+    {
+        "nim": "26083010054",
+        "nama": "Dhirgami Bagas Izzah Azzam Alaudin",
+        "nilai_tugas": 91.0,
+        "daftar_nilai_tugas": [89.0, 93.0],
+        "nilai_uts": 90.0,
+        "nilai_uas": 94.0,
+        "nilai_akhir": 91.7,
+        "grade": "A",
+        "status": "Lulus"
+    }
+])
+
+
 def tampilkan_data_mahasiswa():
     """Menampilkan seluruh mahasiswa yang sudah terdaftar."""
     if not data_mahasiswa:
         print("\nBelum ada mahasiswa yang terdaftar.")
         return
 
+    lebar_nama = max(30, max(len(mahasiswa["nama"]) for mahasiswa in data_mahasiswa))
+    lebar_kolom = (5, 18, lebar_nama, len("Status Nilai"))
+    pemisah = " | "
+    lebar_tabel = sum(lebar_kolom) + len(pemisah) * (len(lebar_kolom) - 1)
+
     print("\n=== DAFTAR MAHASISWA TERDAFTAR ===")
-    print("-" * 65)
-    print(f"{'No.':<5}{'NIM/NPM':<18}{'Nama Mahasiswa':<30}{'Status Nilai'}")
-    print("-" * 65)
+    print("-" * lebar_tabel)
+    judul_kolom = ("No.", "NIM/NPM", "Nama Mahasiswa", "Status Nilai")
+    print(pemisah.join(
+        f"{judul:<{lebar}}" for judul, lebar in zip(judul_kolom, lebar_kolom)
+    ))
+    print("-" * lebar_tabel)
 
-    for nomor, mahasiswa in enumerate(data_mahasiswa, start=1):
+    mahasiswa_urut = sorted(data_mahasiswa, key=lambda mahasiswa: int(mahasiswa["nim"]))
+    for nomor, mahasiswa in enumerate(mahasiswa_urut, start=1):
         status_nilai = "Sudah ada" if "nilai_akhir" in mahasiswa else "Belum ada"
-        print(
-            f"{nomor:<5}{mahasiswa['nim']:<18}"
-            f"{mahasiswa['nama']:<30}{status_nilai}"
-        )
+        nilai_kolom = (str(nomor), mahasiswa["nim"], mahasiswa["nama"], status_nilai)
+        print(pemisah.join(
+            f"{nilai:<{lebar}}" for nilai, lebar in zip(nilai_kolom, lebar_kolom)
+        ))
 
-    print("-" * 65)
+    print("-" * lebar_tabel)
     print(f"Jumlah mahasiswa terdaftar: {len(data_mahasiswa)}")
 
 
@@ -173,24 +212,30 @@ def rekap_nilai_mahasiswa():
         print("\nBelum ada mahasiswa terdaftar.")
         return
 
-    print("\n========== REKAPITULASI NILAI MAHASISWA ==========")
-    print("-" * 105)
-
-    print(
-        f"{'No':<4}"
-        f"{'NPM':<15}"
-        f"{'Nama':<22}"
-        f"{'Tugas':<10}"
-        f"{'UTS':<8}"
-        f"{'UAS':<8}"
-        f"{'Nilai Akhir':<14}"
-        f"{'Grade':<8}"
-        f"{'Status'}"
+    lebar_nama = max(22, max(len(mahasiswa["nama"]) for mahasiswa in data_mahasiswa))
+    lebar_status = max(
+        len("Status"),
+        max(len(mahasiswa.get("status", "-")) for mahasiswa in data_mahasiswa)
     )
+    lebar_kolom = (4, 15, lebar_nama, 10, 8, 8, 14, 8, lebar_status)
+    pemisah = " | "
+    lebar_tabel = sum(lebar_kolom) + len(pemisah) * (len(lebar_kolom) - 1)
 
-    print("-" * 105)
+    print("\n========== REKAPITULASI NILAI MAHASISWA ==========")
+    print("-" * lebar_tabel)
 
-    for nomor, mahasiswa in enumerate(data_mahasiswa, start=1):
+    judul_kolom = (
+        "No", "NPM", "Nama", "Tugas", "UTS",
+        "UAS", "Nilai Akhir", "Grade", "Status"
+    )
+    print(pemisah.join(
+        f"{judul:<{lebar}}" for judul, lebar in zip(judul_kolom, lebar_kolom)
+    ))
+
+    print("-" * lebar_tabel)
+
+    mahasiswa_urut = sorted(data_mahasiswa, key=lambda mahasiswa: int(mahasiswa["nim"]))
+    for nomor, mahasiswa in enumerate(mahasiswa_urut, start=1):
 
         if "nilai_akhir" in mahasiswa:
             tugas = f"{mahasiswa['nilai_tugas']:.2f}"
@@ -202,19 +247,15 @@ def rekap_nilai_mahasiswa():
         else:
             tugas = uts = uas = akhir = grade = status = "-"
 
-        print(
-            f"{nomor:<4}"
-            f"{mahasiswa['nim']:<15}"
-            f"{mahasiswa['nama']:<22}"
-            f"{tugas:<10}"
-            f"{uts:<8}"
-            f"{uas:<8}"
-            f"{akhir:<14}"
-            f"{grade:<8}"
-            f"{status}"
+        nilai_kolom = (
+            str(nomor), mahasiswa["nim"], mahasiswa["nama"],
+            tugas, uts, uas, akhir, grade, status
         )
+        print(pemisah.join(
+            f"{nilai:<{lebar}}" for nilai, lebar in zip(nilai_kolom, lebar_kolom)
+        ))
 
-    print("-" * 105)
+    print("-" * lebar_tabel)
     print(f"Jumlah mahasiswa: {len(data_mahasiswa)}")
 
 
@@ -296,8 +337,12 @@ def edit_data_mahasiswa():
     elif pilihan == "2":
         while True:
             nim_baru = input("Masukkan NIM baru: ").strip()
-            if not nim_baru or not all("0" <= digit <= "9" for digit in nim_baru):
-                print("NIM hanya boleh berisi angka.")
+            if (
+                not nim_baru
+                or not all("0" <= digit <= "9" for digit in nim_baru)
+                or len(nim_baru) > 11
+            ):
+                print("NIM hanya boleh berisi angka, maksimal 11 digit.")
             elif any(
                 item is not mahasiswa and item["nim"] == nim_baru
                 for item in data_mahasiswa
